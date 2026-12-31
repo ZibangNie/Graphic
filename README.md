@@ -2,7 +2,7 @@
 
 A C++17 / OpenGL 3.3 Core real-time scene featuring a third-person character controller, orbit-follow camera, terrain + texturing, HDR-based sky (day/night), animated water, a fire particle system, and an imported GLB model.
 
-Module: **graphic**
+[Build and run](#build-and-run) · [Package for Windows](#package-for-windows) · [Asset credits](#asset-attribution)
 
 ---
 
@@ -101,62 +101,32 @@ assets/
 - GLM (math)
 - GLAD / stb_image / tinygltf / nlohmann json are included in-source
 
-If you use vcpkg locally, it can be used to provide GLFW/GLM.
+## Build and run
 
----
+The following PowerShell commands assume Visual Studio 2022 with the C++ desktop workload, CMake, and a bootstrapped vcpkg installation. Set `VCPKG_ROOT` to the vcpkg installation directory. Start in the repository root.
 
-## Build
-
-### CMake (Release)
-From the repository root:
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+```powershell
+& "$env:VCPKG_ROOT\vcpkg.exe" install glfw3:x64-windows glm:x64-windows
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
 cmake --build build --config Release
+.\build\Release\Graphic_Assignment2.exe
 ```
 
-### (Optional) vcpkg toolchain
-If your environment requires explicitly specifying the vcpkg toolchain:
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ^
-  -DCMAKE_TOOLCHAIN_FILE=<VCPKG_ROOT>/scripts/buildsystems/vcpkg.cmake
-cmake --build build --config Release
+If CMake already finds GLFW and GLM, omit the vcpkg installation command and the toolchain argument. Use a fresh build directory when switching toolchains.
+
+The application searches the working directory and its parents for `assets/`. Set your IDE's working directory to the repository root. A successful launch shows textured terrain, water, sky, a boat and a campfire. Drag with the right mouse button to orbit, then press **Esc** to exit.
+
+## Package for Windows
+
+After the Release build, install into a directory outside the checkout. This lets you test for missing files without accidentally loading assets from the source tree.
+
+```powershell
+cmake --install build --config Release --prefix ..\Graphic-release
+Push-Location ..\Graphic-release
+try { .\Graphic_Assignment2.exe } finally { Pop-Location }
 ```
 
----
-
-## Run
-
-This project loads shaders/textures/models at runtime using relative paths under `assets/`.
-
-- Ensure the **working directory** is set so the program can find:
-    - `assets/shaders/`
-    - `assets/textures/`
-    - `assets/models/`
-
-If launching from an IDE, set the Run/Debug working directory accordingly (typically the project root, or wherever `assets/` is located).
-
----
-
-## Submission Packaging
-
-Recommended layout for marker-friendly execution:
-
-```
-Submission/
-  Graphic_Assignment2.exe
-  assets/
-    models/
-    shaders/
-    textures/
-  README.md
-```
-
-Notes:
-- Do not rely on absolute paths.
-- Do not omit `.hdr`, `.jpg`, `.glb`, or any shader files.
-
-Executable name for submission:
-- **Graphic_Assignment2.exe**
+Keep the executable, README and `assets/` together. CMake also installs the GLFW DLL when the Windows `glfw` target is a shared library. A machine without the development tools may need the matching Microsoft Visual C++ runtime. Test the folder on the target machine before distributing it.
 
 ---
 
@@ -182,4 +152,3 @@ Source sites (for reference):
 ## Notes / Limitations
 
 - Visual output (exposure/brightness) may vary slightly across GPUs/drivers due to HDR environment maps and tone mapping defaults.
-# Graphic_Assignment2

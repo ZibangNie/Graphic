@@ -40,11 +40,6 @@ add_executable(Graphic_Assignment2
         src/stb_image_impl.cpp
 )
 
-# 强制把 glad.c 加进同一个 target
-target_sources(${PROJECT_NAME} PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/glad.c
-)
-
 # 强制 glad.c 按 C 编译
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/glad.c
         PROPERTIES LANGUAGE C)
@@ -67,3 +62,15 @@ target_include_directories(Graphic_Assignment2 PRIVATE
 
 find_package(glm CONFIG REQUIRED)
 target_link_libraries(Graphic_Assignment2 PRIVATE glm::glm)
+
+# Install a runnable tree outside the source checkout. A static GLFW build
+# has no runtime binary to ship, while a shared build needs its DLL.
+install(TARGETS Graphic_Assignment2 RUNTIME DESTINATION .)
+install(DIRECTORY assets DESTINATION .)
+install(FILES README.md DESTINATION .)
+if(WIN32)
+    get_target_property(glfw_type glfw TYPE)
+    if(glfw_type STREQUAL "SHARED_LIBRARY")
+        install(FILES "$<TARGET_FILE:glfw>" DESTINATION .)
+    endif()
+endif()

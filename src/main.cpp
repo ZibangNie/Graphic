@@ -240,6 +240,8 @@ static Mesh CreateUnitCubeMesh() {
  *        - additive particles and emissive sun marker
  *   6) Cleanup and exit
  */
+static int RunScene(GLFWwindow* window);
+
 int main() {
     if (!glfwInit()) return -1;
 
@@ -253,6 +255,14 @@ int main() {
     glfwMakeContextCurrent(window);
     glfwSwapInterval(1); // VSync on
 
+    // All GL-owning locals must go out of scope before the context is destroyed.
+    const int result = RunScene(window);
+    glfwDestroyWindow(window);
+    glfwTerminate();
+    return result;
+}
+
+static int RunScene(GLFWwindow* window) {
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
         std::cerr << "Failed to init GLAD\n";
         return -1;
@@ -634,7 +644,9 @@ int main() {
         glfwSwapBuffers(window);
     }
 
-    glfwDestroyWindow(window);
-    glfwTerminate();
+    water.shutdown();
+    sky.shutdown();
+    glDeleteTextures(1, &texRocky);
+    glDeleteTextures(1, &texSand);
     return 0;
 }
